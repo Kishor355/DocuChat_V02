@@ -1,0 +1,16 @@
+DocuChat AI — Product Overview
+
+DocuChat AI is a document question-answering assistant built with LangChain and Streamlit.
+It accepts PDF, Word, Excel, CSV, TXT and Markdown files.
+
+Embeddings can run on-device, which keeps documents private, or through a remote
+embedding service for larger workloads.
+
+The assistant retrieves the most relevant passages from your documents using MMR
+(Maximal Marginal Relevance) search, which keeps the context diverse and relevant.
+
+Conversation memory lets users ask follow-up questions such as "what about the second one?"
+and the question is rewritten using the chat history before retrieval.
+
+Every answer includes citations pointing to the exact document chunk, with page
+numbers where available, plus the response latency and the number of chunks used.

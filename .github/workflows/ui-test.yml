@@ -1,0 +1,71 @@
+name: app-self-test
+
+on:
+  # Manual only: run it from the Actions tab when you want a visual check.
+  workflow_dispatch:
+
+jobs:
+  ui-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies (CPU torch keeps this fast)
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+          pip install playwright pytest
+          python -m playwright install --with-deps chromium
+
+      - name: Start mock LLM endpoint
+        run: |
+          nohup python tests/mock_llm_server.py > mock_llm.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:9001/v1/models > /dev/null && break || sleep 1
+          done
+          curl -s http://127.0.0.1:9001/v1/models
+
+      - name: Start Streamlit
+        env:
+          BASE_URL: http://127.0.0.1:9001/v1
+          API_KEY: ci-dummy-key
+          MODEL_NAME: ci-model
+          STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
+        run: |
+          nohup streamlit run app.py --server.port 8501 --server.address 127.0.0.1 \
+            --server.headless true --server.enableCORS false \
+            --server.enableXsrfProtection false > streamlit.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://127.0.0.1:8501/_stcore/health > /dev/null && break || sleep 2
+          done
+          curl -s http://127.0.0.1:8501/_stcore/health
+
+      - name: Run browser test
+        env:
+          HF_HUB_DISABLE_TELEMETRY: "1"
+        run: python tests/ui_test.py
+
+      - name: Show logs on failure
+        if: failure()
+        run: |
+          echo "----- streamlit.log -----"
+          tail -c 8000 streamlit.log || true
+          echo "----- mock_llm.log -----"
+          tail -c 3000 mock_llm.log || true
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screenshots
+          path: screenshots/
+          if-no-files-found: warn

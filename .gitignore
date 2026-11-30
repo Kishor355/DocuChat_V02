@@ -1,0 +1,29 @@
+# Secrets & credentials
+.streamlit/secrets.toml
+.env
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+.venv/
+.venv_test/
+
+# Reference clone of the previous public repo (not part of this app)
+old_repo/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# CI screenshot output
+screenshots/
