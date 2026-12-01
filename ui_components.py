@@ -79,10 +79,9 @@ def inject_custom_css():
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
     }
     
-    /* Hide Streamlit's default header/footer */
+    /* Hide Streamlit's menu/footer, but keep its header controls available. */
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
-    header {visibility: hidden;}
     
     /* ============================================ */
     /*  Sidebar Styling                              */
